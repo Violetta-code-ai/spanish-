@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Spanish">
+  <link rel="manifest" href="./manifest.json">
+  <title>Spanish Vibe</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.2);
+      --error: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .streak-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--card);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      transition: width 0.35s ease;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px 0;
+    }
+
+    .hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .word-card {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 18px 12px;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.3s ease;
+      position: relative;
+    }
+
+    .word-card:active {
+      transform: scale(0.96);
+    }
+
+    .word-card.es::after {
+      content: "🔊";
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 11px;
+      opacity: 0.6;
+    }
+
+    .word-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .word-card.matched {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: #6ee7b7;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .word-card.wrong {
+      border-color: var(--error);
+      background: rgba(239, 68, 68, 0.2);
+      animation: shake 0.35s ease;
+    }
+
+    .audio-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .big-speaker {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: none;
+      font-size: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .big-speaker:active {
+      transform: scale(0.93);
+    }
+
+    .audio-options {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    footer {
+      padding-bottom: 14px;
+      text-align: center;
+    }
+
+    .next-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 16px;
+      border: none;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <div class="brand">🇪🇸 Spanish Vibe</div>
+      <div class="streak-badge">🔥 Серия: <span id="streak">0</span></div>
+    </div>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btn-pairs" onclick="setMode('pairs')">Пары слов</button>
+      <button class="mode-btn" id="btn-audio" onclick="setMode('audio')">🎧 На слух</button>
+    </div>
+
+    <div class="progress-wrap">
+      <span id="level-label">Раунд 1</span>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <span id="score-label">0/5</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="hint" id="hint-text">Нажми на испанское слово, послушай и найди перевод</div>
+
+    <div class="columns" id="pairs-container">
+      <div class="col" id="col-es"></div>
+      <div class="col" id="col-ru"></div>
+    </div>
+
+    <div class="audio-box" id="audio-container">
+      <button class="big-speaker" onclick="playCurrentAudio()">🔊</button>
+      <div class="audio-options" id="audio-options"></div>
+    </div>
+  </main>
+
+  <footer>
+    <button class="next-btn" onclick="nextRound()">Перемешать / Другие слова ↻</button>
+  </footer>
+
+  <script>
+    const DICTIONARY = [
+      { es: "Hola, ¿qué tal?", ru: "Привет, как дела?" },
+      { es: "Muchas gracias", ru: "Большое спасибо" },
+      { es: "Por favor", ru: "Пожалуйста" },
+      { es: "Me encanta", ru: "Мне очень нравится" },
+      { es: "¿Cuánto cuesta?", ru: "Сколько это стоит?" },
+      { es: "Un café con leche", ru: "Кофе с молоком" },
+      { es: "No entiendo", ru: "Я не понимаю" },
+      { es: "Hasta mañana", ru: "До завтра" },
+      { es: "Qué buena idea", ru: "Какая отличная идея" },
+      { es: "Tengo prisa", ru: "Я тороплюсь" },
+      { es: "Vamos a la playa", ru: "Пойдём на пляж" },
+      { es: "Buen provecho", ru: "Приятного аппетита" },
+      { es: "Sin problema", ru: "Без проблем" },
+      { es: "¿Dónde está?", ru: "Где это находится?" },
+      { es: "Eres increíble", ru: "Ты потрясающая" }
+    ];
+
+    let mode = 'pairs';
+    let round = 1;
+    let streak = 0;
+    let currentWords = [];
+    let selectedEs = null;
+    let selectedRu = null;
+    let matchedCount = 0;
+    let currentAudioWord = null;
+
+    function speakSpanish(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'es-ES';
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function shuffle(array) {
+      return [...array].sort(() => Math.random() - 0.5);
+    }
+
+    function updateStats() {
+      document.getElementById('streak').textContent = streak;
+      document.getElementById('level-label').textContent = `Раунд ${round}`;
+      document.getElementById('score-label').textContent = mode === 'pairs' ? `${matchedCount}/5` : 'Аудио';
+      document.getElementById('progress-fill').style.width = mode === 'pairs' ? `${(matchedCount / 5) * 100}%` : '100%';
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById('btn-pairs').classList.toggle('active', mode === 'pairs');
+      document.getElementById('btn-audio').classList.toggle('active', mode === 'audio');
+      document.getElementById('pairs-container').style.display = mode === 'pairs' ? 'grid' : 'none';
+      document.getElementById('audio-container').style.display = mode === 'audio' ? 'flex' : 'none';
+      document.getElementById('hint-text').textContent = mode === 'pairs'
+        ? 'Нажми на испанское слово, послушай и найди перевод'
+        : 'Нажми на динамик, послушай фразу и выбери перевод';
+      nextRound(false);
+    }
+
+    function renderPairs() {
+      matchedCount = 0;
+      selectedEs = null;
+      selectedRu = null;
+      currentWords = shuffle(DICTIONARY).slice(0, 5);
+
+      const colEs = document.getElementById('col-es');
+      const colRu = document.getElementById('col-ru');
+      colEs.innerHTML = '';
+      colRu.innerHTML = '';
+
+      shuffle(currentWords).forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'word-card es';
+        card.textContent = item.es;
+        card.dataset.es = item.es;
