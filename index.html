@@ -371,3 +371,199 @@
         card.className = 'word-card es';
         card.textContent = item.es;
         card.dataset.es = item.es;
+        cfrd.addEventListener('clic',() => {
+          if (card.classList.contains('matched')) return;
+          speakSpanish(item.es);
+
+          if (selectedEs) selectedEs.classList.remove('selected');
+          selecdEs = card;
+          card.classList.add('selected');
+          checkPair();
+        });
+
+        colEs.appendChild(card);
+      });
+
+      shuffle(currentWords).forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'word-card ru;
+          card.textContent =item.ru;
+        card.dataset.es = item.es;
+
+        card.addEventList.contains('click',() => {
+          if (card.classList.contains('matched')) return;
+
+          if (selectedRu) selectedRu.classList.remove('selected');
+          selectedRu = card;
+          card.classList.add('selected');
+          checkPair();
+        });
+
+        colRu.appendChild(card);
+      });
+
+      updateStats();
+    }
+
+    function checkPair() {
+      if (!selectedEs || !selectedRu) return;
+
+      if (selectedEs.dataset.es === selectedRu.dataset.es) {
+        selectedEs.classList.remove('selected');
+        selectedRu.classList.remove('selected');
+        selectedEs.classList.add('matched');
+        selectedRu.classList.add('matched');
+        
+        selectedEs = null;
+        selectedRu = null;
+        matchedCount++;
+        streak++;
+
+        updateStats();
+
+        if (matchedCount === 5) {
+          document.getElementById('hint-text').textContent =
+            '¡Muy bien! Все пары найдены!';
+        }
+      } else {
+        streak = 0;
+        const wrongEs = selectedEs;
+        const wrongRu = selectedRu;
+
+        wrongEs.classList.add('wrong');
+        wrongRu.classList.add('wrong');
+        updateStats();
+
+        selectedEs = null;
+        selectedRu = null;
+
+        setTimeout(() => {
+          wrongEs.classList.remove('wrong', 'selected');
+          wrongRu.classList.remove('wrong', 'selected');
+        }, 500);
+      }
+    }
+    let audioIndex = 0;
+    let audioCorrect = 0;
+    let audioAnswered = false;
+
+    function renderAudioRound() {
+      currentWords = shuffle(DICTIONARY).slice(0, 5);
+      audioIndex = 0;
+      audioCorrect = 0;
+      showAudioQuestion();
+    }
+
+    function showAudioQuestion() {
+      const options = document.getElementById('audio-options');
+      options.innerHTML = '';
+      audioAnswered = false;
+
+      if (audioIndex >= 5) {
+        currentAudioWord = null;
+        document.getElementById('hint-text').textContent =
+          'Раунд завершён! Нажми «Другие слова».';
+        document.getElementById('score-label').textContent =
+          audioCorrect + '/5';
+        document.getElementById('progress-fill').style.width = '100%';
+        return;
+      }
+
+      currentAudioWord = currentWords[audioIndex];
+      document.getElementById('hint-text').textContent =
+        'Прослушай и выбери перевод (' + (audioIndex + 1) + '/5)';
+
+      document.getElementById('score-label').textContent =
+        audioCorrect + '/5';
+
+      document.getElementById('progress-fill').style.width =
+        (audioIndex / 5 * 100) + '%';
+
+      const answers = shuffle([
+        currentAudioWord,
+        ...shuffle(DICTIONARY.filter(
+          word => word.es !== currentAudioWord.es
+        )).slice(0, 3)
+      ]);
+
+      answers.forEach(option => {
+        const button = document.createElement('button');
+        button.className = 'word-card';
+        button.textContent = option.ru;
+        button.type = 'button';
+
+        button.addEventListener('click', () => {
+          chooseAudioAnswer(button, option);
+        });
+        
+        options.appendChild(button);
+      });
+    }
+
+    function playCurrentAudio() {
+      if (currentAudioWord) {
+        speakSpanish(currentAudioWord.es);
+    }
+  }
+    function chooseAudioAnswer(button, option) {
+      if (audioAnswered || !currentAudioWord) return;
+
+      audioAnswered = true;
+
+      const buttons = document.querySelectorAll('#audio-options button');
+      buttons.forEach(item => item.disabled = true);
+
+      if (option.es === currentAudioWord.es) {
+        button.classList.add('matched');
+        audioCorrect++;
+        streak++;
+
+        document.getElementById('hint-text').textContent =
+          '¡Correcto! Правильно!';
+      } else {
+        button.classList.add('wrong');
+        streak = 0;
+
+        buttons.forEach(item => {
+          if (item.textContent === currentAudioWord.ru) {
+            item.classList.add('matched');
+          }
+        });
+
+        document.getElementById('hint-text').textContent =
+          'Правильный ответ: ' + currentAudioWord.ru;
+      }
+
+      document.getElementById('streak').textContent = streak;
+      document.getElementById('score-label').textContent =
+        audioCorrect + '/5';
+      
+      document.getElementById('progress-fill').style.width =
+        ((audioIndex + 1) / 5 * 100) + '%';
+
+      setTimeout(() => {
+        audioIndex++;
+        showAudioQuestion();
+      }, 1000);
+    }
+
+    function nextRound(increaseRound = true) {
+      if (increaseRound) round++;
+
+      document.getElementById('hint-text').textContent =
+        mode === 'pairs'
+          ? 'Нажми на испанское слово, послушай и найди перевод'
+          : 'Нажми на динамик, послушай фразу и выбери перевод';
+
+      if (mode === 'pairs') {
+        renderPairs();
+      } else {
+        renderAudioRound();
+      }
+    }
+
+    // Запуск приложения
+    renderPairs();
+</ script>
+</body>
+</html>
