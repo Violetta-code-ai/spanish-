@@ -371,12 +371,12 @@
         card.className = 'word-card es';
         card.textContent = item.es;
         card.dataset.es = item.es;
-        cfrd.addEventListener('clic',() => {
+        cfrd.addEventListener('click',() => {
           if (card.classList.contains('matched')) return;
           speakSpanish(item.es);
 
           if (selectedEs) selectedEs.classList.remove('selected');
-          selecdEs = card;
+          selectedEs = card;
           card.classList.add('selected');
           checkPair();
         });
@@ -390,7 +390,7 @@
           card.textContent =item.ru;
         card.dataset.es = item.es;
 
-        card.addEventList.contains('click',() => {
+        card.addEventListener('click', () => {
           if (card.classList.contains('matched')) return;
 
           if (selectedRu) selectedRu.classList.remove('selected');
