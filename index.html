@@ -311,6 +311,247 @@
     </button>
   </div>
 </section>
+  <section class="quiz-section">
+<div class="quiz-label">SPANISH VIBE · PRACTICE</div>
+    <h2>Проверь свой испанский</h2>
+ <p class="quiz-subtitle">Выбери правильный перевод</p>
+
+ <div class="quiz-card">
+  <div class="quiz-progress" id="vibeProgress">
+  Вопрос 1 из 8
+ </div>
+
+   <h3 id="vibeQuestion">¡Qué padre!</h3
+
+    <div id="vibeOptions"></div>
+
+    <p id="vibeFeedback"></p>
+
+  <button id="vibeNext" disabled>
+  Следующий вопрос →
+  </button>
+  </div>
+
+
+
+  <div class="quiz-score">
+    Правильных ответов:
+  <strong id="vibeScore">0</strong>
+  </div>
+</section>
+
+<style>
+.quiz-section {
+  max-width: 650px;
+  margin: 45px auto;
+  padding: 25px;
+  border-radius: 22px;
+  background: #17231f;
+  color: white;
+  text-align: center;
+}
+
+.quiz-label {
+  color: #62d5a2;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.quiz-section h2 {
+  font-size: 25px;
+}
+
+.quiz-subtitle {
+  color: #aabbb2;
+}
+
+  .quiz-card {
+ background: #24342e;
+  padding: 22px;
+  border-radius: 16px;
+  margin-top: 20px;
+}
+
+.quiz-progress {
+  color: #62d5a2;
+  font-size: 13px;
+}
+
+#vibeQuestion {
+  font-size: 27px;
+  margin: 25px 0;
+}
+
+#vibeOptions {
+  display: grid;
+  gap: 10px;
+}
+
+#vibeOptions button {
+ padding: 13px;
+  border: 1px solid #547466;
+  border-radius: 10px;
+  background: #30463c;
+  color: white;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+  #vibeOptions button:hover {
+  background: #426b57;
+}
+
+#vibeOptions button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+#vibeNext {
+ margin-top: 18px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #58c995;
+  color: #10251b;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#vibeNext:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#vibeFeedback {
+  min-height: 24px;
+}
+
+.quiz-score {
+  margin-top: 20px;
+  color: #aabbb2;
+}
+
+</style>
+
+<script>
+(() => {
+  const questions = [
+    {es:"¡Qué padre!",ru:"Как здорово!"},
+    {es:"Chamba",ru:"Работа"},
+    {es:"Ahorita",ru:"Сейчас или чуть позже"},
+    {es:"Apapachar",ru:"Нежно обнимать"},
+    {es:"¿Mande?",ru:"Что? / Повторите, пожалуйста"},
+    {es:"Platicar",ru:"Беседовать"},
+    {es:"Alberca",ru:"Бассейн"},
+    {es:"Lana",ru:"Деньги"}
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+  let round = [];
+
+  const question =
+    document.getElementById("vibeQuestion");
+  const options =
+    document.getElementById("vibeOptions");
+  const feedback =
+    document.getElementById("vibeFeedback");
+  const next = 
+    document.getElementById("vibeNext");
+  const progress = 
+    document.getElementById("vibeProgress");
+  const scoreBox =
+    document.getElementById("vibeScore");
+
+  function shuffle(arr) {
+    return [...arr].sort(() => Math.random() - 0.5);
+  }
+
+  function showQuestion() {
+    answered = false;
+    feedback.textContent = "";
+    next.disabled = true;
+    next.textContent = "Следующий вопрос →";
+
+    const item = round[current];
+    question.textContent = item.es;
+
+    progress.textContent =
+      `Вопрос ${current + 1} из ${round.length}`;
+
+    const wrong = shuffle(
+      questions.filter(q => q.ru !== item.ru)
+    ).slice(0, 3).map(q => q.ru);
+
+    const answers = shuffle([item.ru, ...wrong]);
+
+    options.innerHTML = "";
+
+    answers.forEach(answer => {
+      const btn = document.createElement("button");
+      btn.textContent = answer;
+
+      btn.addEventListener("click", () => {
+        if (answered) return;
+        answered = true;
+
+        if (answer === item.ru) {
+          score++;
+          feedback.textContent = "✓ Правильно!";
+          feedback.style.color = "#62d5a2";
+        } else {
+          feedback.textContent =
+            "Правильный ответ: " + item.ru;
+          feedback.style.color = "#ffadad";
+        }
+
+        scoreBox.textContent = score;
+        options.querySelectorAll("button").forEach(b =>
+          {
+          b.disabled = true;
+        });
+
+        next.disabled = false;
+      });
+
+      options.appendChild(btn);
+    });
+  }
+
+  function startRound() {
+   current = 0;
+    score = 0;
+    scoreBox.textContent = "0";
+    round = shuffle(questions);
+    showQuestion();
+  }
+
+  next.addEventListener("click", () => {
+    if (!answered) return;
+
+    current++;
+
+    if (current >= round.length) {
+      question.textContent = "¡Muy bien!";
+      options.innerHTML = "";
+      progress.textContent = "Раунд завершён";
+      feedback.textContent =
+        `Твой результат: ${score} из ${round.length}`;
+      next.textContent = "Пройти ещё раз";
+      next.disabled = false;
+   answered = false;
+
+      next.onclick = startRound;
+      return;
+    }
+
+    showQuestion();
+  });
+
+  startRound();
+})();
+</script>
   </main>
 <style>
 .word-of-day {
