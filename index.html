@@ -538,3 +538,154 @@
   </script>
 </body>
 </html>
+
+<section class="word-of-day">
+  <div class="word-tag">TU PALABRA DEL DÍA</div>
+  <h2>Слово дня</h2>
+
+  <div class="daily-word" id="dailyWord">Hola</div>
+  <div class="daily-translation" id="dailyTranslation">
+    Привет
+  </div>
+
+  <div class="daily-example" id="dailyExample">
+    ¡Hola! ¿Cómo estás?
+  </div>
+
+  <div class="daily-actions">
+    <button onclick="speakDailyWord()">
+      🔊 Послушать
+    </button>
+    <button onclick="nextDailyWord()">
+      Следующее слово →
+    </button>
+  </div>
+</section>
+
+<style>
+.word-of-day {
+  max-width: 650px;
+  margin: 45px auto;
+  padding: 30px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #202b28, #111a17);
+  color: white;
+  text-align: center;
+  border: 1px solid #315c4c;
+  box-shadow: 0 12px 35px #0002;
+}
+
+.word-tag {
+  color: #55c99a;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+.word-of-day h2 {
+  font-size: 25px;
+  margin: 15px 0;
+}
+
+.daily-word {
+  color: #65dba9;
+  font-size: 38px;
+  font-weight: 800;
+  margin-top: 20px;
+}
+
+.daily-translation {
+  font-size: 20px;
+  margin: 10px;
+}
+
+.daily-example {
+  color: #b9c9c1;
+  font-style: italic;
+  margin: 20px 0;
+}
+
+.daily-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.daily-actions button {
+  background: #48b987;
+  color: #10251c;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.daily-actions button:hover {
+  background: #70e0ad;
+  transform: translateY(-2px);
+}
+</style>
+
+<script>
+const dailyWords = [
+  {
+    es: "Aprovechar",
+    ru: "Воспользоваться возможностью",
+    example: "Hay que aprovechar el tiempo."
+  },
+  {
+    es: "Chamba",
+    ru: "Работа (мексиканский сленг)",
+    example: "Tengo mucha chamba hoy."
+  },
+  {
+    es: "Qué padre",
+    ru: "Как здорово! (Мексика)",
+    example: "¡Qué padre está esto!"
+  },
+  {
+    es: "Apapachar",
+    ru: "Нежно обнимать, баловать",
+    example: "Quiero apapacharte."
+  },
+  {
+    es: "Ahorita",
+    ru: "Сейчас, сию минуту или чуть позже",
+    example: "Ahorita voy."
+  }
+];
+
+let dailyIndex = 0;
+
+function showDailyWord() {
+  const word = dailyWords[dailyIndex];
+
+  document.getElementById("dailyWord").textContent = word.es;
+  document.getElementById("dailyTranslation").textContent = word.ru;
+  document.getElementById("dailyExample").textContent = word.example;
+}
+
+function nextDailyWord() {
+  dailyIndex = (dailyIndex + 1) % dailyWords.length;
+  showDailyWord();
+}
+
+function speakDailyWord() {
+  const word = dailyWords[dailyIndex];
+
+  const utterance = new SpeechSynthesisUtterance(
+    word.es + ". " + word.example
+  );
+
+  utterance.lang = "es-MX";
+  utterance.rate = 0.85;
+
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);
+}
+
+showDailyWord();
+</script>
+
